@@ -67,10 +67,10 @@ services:
       - no-new-privileges:true
     environment:
       EXPORT_SERVERS: minecraft:25565
-      EXPORT_BEDROCK_SERVERS: minecraft:19132
-      # Supports Geyser's default RakNet transport and playit's recommended
-      # NetherNet transport, including the transition between them.
-      EXPORT_BEDROCK_PROTOCOL: auto
+      # External NetherNet signaling disables Geyser's local join endpoint.
+      # Probe the public tunnel instead for end-to-end Bedrock observability.
+      EXPORT_BEDROCK_SERVERS: ${MINECRAFT_BEDROCK_MONITOR_SERVER:-bedrock.example.invalid:19132}
+      EXPORT_BEDROCK_PROTOCOL: nethernet
     ports:
       - "127.0.0.1:9225:8080/tcp"
     networks:
