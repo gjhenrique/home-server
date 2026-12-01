@@ -1,0 +1,88 @@
+name: Validate Minecraft Stack
+
+on:
+  pull_request:
+    paths:
+      - 'stacks/minecraft/**'
+      - 'komodo-lovelace.toml'
+      - '.github/workflows/minecraft-compose.yaml'
+  push:
+    branches: [master]
+    paths:
+      - 'stacks/minecraft/**'
+      - 'komodo-lovelace.toml'
+      - '.github/workflows/minecraft-compose.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate Compose, security settings, and dashboard structure
+        env:
+          MINECRAFT_PLAYIT_SECRET_KEY: ci-placeholder-playit-secret
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import tomllib
+
+          resources = tomllib.loads(Path('komodo-lovelace.toml').read_text())
+          stack = next(s for s in resources['stack'] if s['name'] == 'minecraft')
+          assert stack['config']['run_directory'] == 'stacks/minecraft'
+          assert '[[MINECRAFT_PLAYIT_SECRET_KEY]]' in stack['config']['environment']
+
+          command = ['docker', 'compose', '-f', 'stacks/minecraft/compose.yaml']
+          subprocess.run(command + ['config', '--quiet'], check=True)
+          rendered = json.loads(subprocess.check_output(
+              command + ['config', '--format', 'json'], env=os.environ,
+          ))
+          services = rendered['services']
+          paper = services['minecraft']['environment']
+          assert paper['TYPE'] == 'PAPER'
+          assert paper['ONLINE_MODE'] == 'true'
+          assert paper['ENABLE_WHITELIST'] == 'true'
+          assert paper['ENFORCE_WHITELIST'] == 'true'
+          assert 'geyser/versions/latest' in paper['PLUGINS']
+          assert 'floodgate/versions/latest' in paper['PLUGINS']
+          assert 'minecraft-prometheus-exporter-3.1.2.jar' in paper['PLUGINS']
+          assert set(services['minecraft']['networks']) == {'playit', 'monitor'}
+          assert services['mc-monitor']['environment']['EXPORT_SERVERS'] == 'minecraft:25565'
+          assert services['mc-monitor']['environment']['EXPORT_BEDROCK_SERVERS'] == 'minecraft:19132'
+          assert services['mc-monitor']['environment']['EXPORT_BEDROCK_PROTOCOL'] == 'auto'
+
+          dashboard = json.loads(Path('stacks/minecraft/grafana-dashboard.json').read_text())
+          assert dashboard['uid'] == 'minecraft-server-overview'
+          assert len(dashboard['panels']) >= 12
+          assert len({p['id'] for p in dashboard['panels']}) == len(dashboard['panels'])
+          expressions = [
+              target['expr']
+              for panel in dashboard['panels']
+              for target in panel.get('targets', [])
+          ]
+          assert any('server_edition="bedrock"' in expr for expr in expressions)
+          assert any('mc_tick_duration_average' in expr for expr in expressions)
+          rules = [
+              {'record': f'dashboard_panel_{index}', 'expr': expr}
+              for index, expr in enumerate(expressions, 1)
+          ]
+          Path('/tmp/minecraft-dashboard-check.json').write_text(json.dumps({
+              'groups': [{'name': 'dashboard', 'rules': rules}],
+          }))
+          print(f'Validated Compose and {len(expressions)} dashboard expressions')
+          PY
+      - name: Validate alert and dashboard PromQL
+        run: |
+          docker run --rm \
+            -v "$PWD/stacks/minecraft/minecraft.rules.yml:/tmp/minecraft.rules.yml:ro" \
+            --entrypoint promtool prom/prometheus:v3.15.0 \
+            check rules /tmp/minecraft.rules.yml
+          docker run --rm \
+            -v /tmp/minecraft-dashboard-check.json:/tmp/dashboard-check.json:ro \
+            --entrypoint promtool prom/prometheus:v3.15.0 \
+            check rules /tmp/dashboard-check.json

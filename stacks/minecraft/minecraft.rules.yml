@@ -1,0 +1,57 @@
+---
+groups:
+  - name: minecraft
+    rules:
+      - alert: MinecraftJavaServerDown
+        expr: max(minecraft_status_healthy{server_edition="java"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Minecraft Java listener is offline
+          description: The local Paper Java status probe has failed for two minutes.
+
+      - alert: MinecraftBedrockServerDown
+        expr: max(minecraft_status_healthy{server_edition="bedrock"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Minecraft Bedrock listener is offline
+          description: The local Geyser status probe has failed for two minutes. Check Geyser transport and playit settings.
+
+      - alert: MinecraftPaperExporterDown
+        expr: up{job="minecraft-server"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Paper Prometheus exporter scrape is failing
+          description: Prometheus cannot scrape {{ $labels.instance }}. Check the metrics plugin and loopback port 9226.
+
+      - alert: MinecraftLowTPS
+        expr: max(mc_tps) < 18
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Paper tick rate is below 18 TPS
+          description: Paper has averaged {{ $value | humanize }} TPS for five minutes. Inspect tick time, entities, chunks, and server logs.
+
+      - alert: MinecraftHighTickTime
+        expr: max(mc_tick_duration_average) / 1000000 > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Paper average tick time exceeds 50 ms
+          description: Average tick time is {{ $value | humanize }} ms, above the 20 TPS budget for five minutes.
+
+      - alert: MinecraftHighJVMHeapUsage
+        expr: (sum(mc_jvm_memory{type="allocated"}) - sum(mc_jvm_memory{type="free"})) / sum(mc_jvm_memory{type="max"}) > 0.90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Minecraft JVM heap usage exceeds 90 percent
+          description: JVM heap use has remained above 90 percent for ten minutes. Check for leaks before increasing MEMORY.

@@ -1,0 +1,23 @@
+---
+# The container publishes this listener only on host loopback (127.0.0.1:9226).
+host: 0.0.0.0
+port: 9940
+enable_metrics:
+  entities_total: true
+  villagers_total: true
+  loaded_chunks_total: true
+  jvm_memory: true
+  players_online_total: true
+  players_total: true
+  whitelisted_players: true
+  tps: true
+  world_size: true
+  jvm_threads: true
+  jvm_gc: true
+  tick_duration_median: true
+  tick_duration_average: true
+  tick_duration_min: false
+  tick_duration_max: true
+  # Avoid high-cardinality player-name series and unnecessary player tracking.
+  player_online: false
+  player_statistic: false
