@@ -24,6 +24,7 @@ jobs:
       - name: Validate Compose, security settings, and dashboard structure
         env:
           MINECRAFT_PLAYIT_SECRET_KEY: ci-placeholder-playit-secret
+          MINECRAFT_BEDROCK_MONITOR_SERVER: bedrock.example.invalid:19132
         run: |
           python3 - <<'PY'
           import json
@@ -53,8 +54,8 @@ jobs:
           assert 'minecraft-prometheus-exporter-3.1.2.jar' in paper['PLUGINS']
           assert set(services['minecraft']['networks']) == {'playit', 'monitor'}
           assert services['mc-monitor']['environment']['EXPORT_SERVERS'] == 'minecraft:25565'
-          assert services['mc-monitor']['environment']['EXPORT_BEDROCK_SERVERS'] == 'minecraft:19132'
-          assert services['mc-monitor']['environment']['EXPORT_BEDROCK_PROTOCOL'] == 'auto'
+          assert services['mc-monitor']['environment']['EXPORT_BEDROCK_SERVERS'] == 'bedrock.example.invalid:19132'
+          assert services['mc-monitor']['environment']['EXPORT_BEDROCK_PROTOCOL'] == 'nethernet'
 
           dashboard = json.loads(Path('stacks/minecraft/grafana-dashboard.json').read_text())
           assert dashboard['uid'] == 'minecraft-server-overview'

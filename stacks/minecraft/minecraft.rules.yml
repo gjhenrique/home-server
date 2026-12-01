@@ -18,7 +18,7 @@ groups:
           severity: critical
         annotations:
           summary: Minecraft Bedrock listener is offline
-          description: The local Geyser status probe has failed for two minutes. Check Geyser transport and playit settings.
+          description: The public Geyser/playit status probe has failed for two minutes. Check the tunnel, external signaling, and Geyser settings.
 
       - alert: MinecraftPaperExporterDown
         expr: up{job="minecraft-server"} == 0
