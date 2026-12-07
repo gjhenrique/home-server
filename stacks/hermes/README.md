@@ -30,7 +30,7 @@ Run the interactive setup wizard with the same pinned image used by the stack:
 ```bash
 docker run -it --rm \
   -v /mnt/tank/hermes:/opt/data \
-  nousresearch/hermes-agent:v0.23.3@sha256:3e9fe4c6ef36490f43aa0d0d80f9df64e9c92a576eee3042f1a97c8813c05355 \
+  nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b \
   setup
 ```
 
