@@ -90,51 +90,41 @@
         }
       }
     },
-    "restic@0.19.1": {
-      "last_modified": "2026-07-23T05:10:05Z",
-      "resolved": "github:NixOS/nixpkgs/7525d999cd850b9a488817abc89c75dc733acf17#restic",
+    "restic@0.20.0": {
+      "last_modified": "2026-11-29T13:33:18Z",
+      "resolved": "github:NixOS/nixpkgs/d9479961b0aad699cf4ab2f6b5b4d8751dabeaea#restic",
       "source": "devbox-search",
-      "version": "0.19.1",
+      "version": "0.20.0",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/4hls20ra9x5znzv2c0kl8p6pvb40ni66-restic-0.19.1",
+              "path": "/nix/store/b9jpa1bgl6b2vi48xskp86d0s78164fw-restic-0.20.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/4hls20ra9x5znzv2c0kl8p6pvb40ni66-restic-0.19.1"
+          "store_path": "/nix/store/b9jpa1bgl6b2vi48xskp86d0s78164fw-restic-0.20.0"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/dq2iz3m7bhw08q8f0gxrd6dvig2l21h1-restic-0.19.1",
+              "path": "/nix/store/acg0m0qbgj9cm96af9ms93g5jnkzjgxi-restic-0.20.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/dq2iz3m7bhw08q8f0gxrd6dvig2l21h1-restic-0.19.1"
-        },
-        "x86_64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/vpzaazwbzg9fm09d0vnd44hal1p18k37-restic-0.19.1",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/vpzaazwbzg9fm09d0vnd44hal1p18k37-restic-0.19.1"
+          "store_path": "/nix/store/acg0m0qbgj9cm96af9ms93g5jnkzjgxi-restic-0.20.0"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/bnp1g9ksgdgdr8w9p506jrac0397q5qb-restic-0.19.1",
+              "path": "/nix/store/3ifskj6lcvf6arkby4895shwbm6bc5yq-restic-0.20.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/bnp1g9ksgdgdr8w9p506jrac0397q5qb-restic-0.19.1"
+          "store_path": "/nix/store/3ifskj6lcvf6arkby4895shwbm6bc5yq-restic-0.20.0"
         }
       }
     },
