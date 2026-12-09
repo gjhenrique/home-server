@@ -12,7 +12,7 @@
   "annotations": {
     "list": []
   },
-  "description": "Paper, Geyser, and Floodgate health and performance. mc-monitor probes Java and Bedrock listeners separately; the Paper exporter provides TPS, tick, JVM, world, and player metrics.",
+  "description": "Paper, Geyser, and Floodgate health and performance. mc-monitor probes Java locally and Bedrock through its public playit tunnel; the Paper exporter provides TPS, tick, JVM, world, and player metrics.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -97,7 +97,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Local Geyser Bedrock status query with automatic RakNet/NetherNet detection. This does not prove the public playit route.",
+      "description": "Public playit NetherNet status query covering external signaling and the Geyser response.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -281,7 +281,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Local status-query latency by edition, not public tunnel latency.",
+      "description": "Local Java status latency and public Bedrock playit response time.",
       "fieldConfig": {
         "defaults": {
           "color": {

@@ -66,6 +66,12 @@ Bedrock players add a server using the Bedrock tunnel's public hostname and the
 port shown by playit (normally `19132`). Java players use the separate Java
 tunnel hostname and port.
 
+Set the Komodo variable `MINECRAFT_BEDROCK_MONITOR_SERVER` to the Bedrock
+tunnel's `<hostname>:<port>` and redeploy the stack. You may mark it secret to
+hide it in Komodo. The repository deliberately defaults to
+`bedrock.example.invalid:19132`, which keeps the real hostname out of Git but
+reports Bedrock as offline until you set the variable.
+
 The published LAN ports `192.168.1.219:25565/tcp` and
 `192.168.1.219:19132/tcp+udp` are optional conveniences for local players.
 Current NetherNet signaling uses TCP; RakNet uses UDP. playit uses only
@@ -96,7 +102,8 @@ to revoke a Bedrock player. Grant operator access only to a trusted Java account
 with `op JavaProfileName`.
 
 Test one Java and one Bedrock client through their public playit addresses.
-Local health probes alone do not prove tunnel connectivity.
+The public Bedrock probe covers its tunnel, but the local Java probe does not
+cover the public Java route. Real-client checks remain the final acceptance test.
 
 ## Security and operations
 
@@ -122,10 +129,14 @@ Two exporters listen on Lovelace host loopback:
 | `127.0.0.1:9225/metrics` | `minecraft` | Separate Java and Bedrock health, response time, players, and capacity from `mc-monitor` |
 | `127.0.0.1:9226/metrics` | `minecraft-server` | Paper TPS, tick duration, JVM memory, entities, chunks, and players |
 
-`mc-monitor` automatically detects Geyser's RakNet or NetherNet transport. Its
-Bedrock probe targets Geyser locally; it does **not** test the public playit
-route. Java player counts include logged-in Floodgate players, but these
-exporters do not provide a reliable Java/Bedrock player-name breakdown.
+`mc-monitor` queries Java internally and Bedrock through the public NetherNet
+tunnel. The Bedrock probe therefore covers DNS, playit routing, external
+signaling, and Geyser's response. External signaling disables Geyser's local
+join endpoint, so probing `minecraft:19132` would incorrectly report Bedrock as
+offline. If a new Bedrock tunnel receives a different hostname, update the
+`MINECRAFT_BEDROCK_MONITOR_SERVER` Komodo variable and redeploy. Java player counts
+include logged-in Floodgate players, but these exporters do not provide a
+reliable Java/Bedrock player-name breakdown.
 
 The exporter's listener and metric selection are managed in
 [`plugins/PrometheusExporter/config.yml`](plugins/PrometheusExporter/config.yml).
