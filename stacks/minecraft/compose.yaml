@@ -46,7 +46,7 @@ services:
       - monitor
 
   playit:
-    image: ghcr.io/playit-cloud/playit-agent:2.1.0@sha256:687c4c49cfff72715f61b2ab4a0a2cde8b4c26dafb717ab2f9f4d848ab0f234b
+    image: ghcr.io/playit-cloud/playit-agent:2.1.1@sha256:aa410c5bc0df8228d32c41adcd20572e9702ba08fcabf55b40aeafac5c1d0958
     restart: unless-stopped
     environment:
       SECRET_KEY: ${MINECRAFT_PLAYIT_SECRET_KEY:?Set the MINECRAFT_PLAYIT_SECRET_KEY Komodo secret}
