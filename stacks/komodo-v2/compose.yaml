@@ -68,7 +68,7 @@ services:
   ## or deploy the Periphery binary with systemd using 
   ## https://github.com/moghtech/komodo/tree/main/scripts
   periphery:
-    image: ghcr.io/moghtech/komodo-periphery:2.3.4
+    image: ghcr.io/moghtech/komodo-periphery:2.4.0
     init: true
     restart: unless-stopped
     depends_on:
