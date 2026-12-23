@@ -1,0 +1,7 @@
+{
+  "domain": "light_favorites",
+  "name": "Light Favorites",
+  "codeowners": [],
+  "integration_type": "service",
+  "version": "1.0.0"
+}

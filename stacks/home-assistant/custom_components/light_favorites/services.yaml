@@ -1,0 +1,12 @@
+get:
+  name: Get favorite colors
+  description: Return the light’s saved color presets in display order, or an empty list if none are saved.
+  fields:
+    entity_id:
+      name: Light
+      description: The light whose favorites to read.
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: light

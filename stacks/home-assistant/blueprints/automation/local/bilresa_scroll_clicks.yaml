@@ -1,0 +1,86 @@
+blueprint:
+  name: IKEA BILRESA scroll wheel – lamp clicks (ZHA)
+  description: A single click cycles live favorites; a native double click turns the lamp off. Triple clicks and scrolling are ignored here.
+  domain: automation
+  input:
+    wheel:
+      name: BILRESA scroll wheel
+      selector:
+        device:
+          filter:
+            - integration: zha
+              manufacturer: IKEA of Sweden
+              model: 09BA
+    lamp:
+      name: Lamp
+      selector:
+        entity:
+          filter:
+            - domain: light
+    index_counter:
+      name: Favorite color index
+      selector:
+        entity:
+          filter:
+            - domain: counter
+
+mode: queued
+triggers:
+  - trigger: event
+    id: single
+    event_type: zha_event
+    event_data:
+      device_id: !input wheel
+      endpoint_id: 1
+      cluster_id: 6
+      command: "on"
+  - trigger: event
+    id: single
+    event_type: zha_event
+    event_data:
+      device_id: !input wheel
+      endpoint_id: 1
+      cluster_id: 6
+      command: "off"
+  - trigger: event
+    id: double
+    event_type: zha_event
+    event_data:
+      device_id: !input wheel
+      endpoint_id: 1
+      cluster_id: 5
+      command: press
+      params: {param1: 256, param2: 13, param3: 0}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: double
+        sequence:
+          - action: light.turn_off
+            target:
+              entity_id: !input lamp
+      - conditions:
+          - condition: trigger
+            id: single
+        sequence:
+          - action: light_favorites.get
+            data:
+              entity_id: !input lamp
+            response_variable: palette
+          - condition: template
+            value_template: "{{ palette.colors | length > 0 }}"
+          - variables:
+              counter_entity: !input index_counter
+          - variables:
+              index: "{{ states(counter_entity) | int(0) }}"
+          - action: light.turn_on
+            target:
+              entity_id: !input lamp
+            data: "{{ palette.colors[index % (palette.colors | length)] }}"
+          - action: counter.set_value
+            target:
+              entity_id: !input index_counter
+            data:
+              value: "{{ (index + 1) % (palette.colors | length) }}"
