@@ -7,7 +7,7 @@ services:
       - machine-learning
 
   machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
     restart: unless-stopped
     volumes:
       - ${EXT_PATH}/immich/model-cache:/cache
